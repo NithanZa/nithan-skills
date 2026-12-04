@@ -1,202 +1,117 @@
 ---
 name: planning
-description: Create cohesive, repo-aware feature plans as phased markdown files under the project's plan directory.
+description: Writes a feature plan as numbered phase files in its own folder under the project's plan root, based on how the repository is already built. Use when the user asks to plan a feature, break work into phases or steps, write a roadmap, or work out how to build something in the repo.
 ---
 
-## Purpose
+# Planning
 
-When a user asks to plan a feature:
-1. Locate the project's existing plan directory.
-2. Inspect the repository to understand its architecture, patterns, and conventions.
-3. Break the feature into actionable, testable phases.
-4. Write one markdown file per phase in the plan directory.
+Plan a feature as a series of phases. Each phase is one markdown file with an outcome, ordered steps, and acceptance criteria that can be checked off. The files go in their own folder so that `follow-plan`, `follow-plan-all`, `critical-path`, and `cleanup` can find them.
 
----
+Do not use this skill for very small tasks, or for brainstorming that does not involve the repository.
 
-## When to use
+## Choose the plan folder
 
-Use this skill when the user asks for:
-- planning a feature
-- breaking down implementation steps
-- writing a phased roadmap
-- creating plan/phase docs
-- how to implement something in the repo
+Every plan gets its own folder inside the plan root:
 
-Do **not** use it for:
-- very small tasks
-- purely conceptual brainstorming without repo integration
+`<plan root>/<plan name>/phase{N}-[phasename].md`
 
----
+### Find the plan root
 
-## Inputs
+Look for an existing plan root in this order. Paths are relative to the repository root.
 
-Prefer to infer from the repository rather than asking the user.
+1. `docs/plan/`
+2. `docs/plans/`
+3. `plan/`
+4. `plans/`
+5. Another planning folder the repository already uses, such as `docs/planning/`.
 
-Inspect the repo to understand:
-- stack and frameworks
-- project structure and conventions
-- patterns for APIs/services/database/config/testing
-- similar existing features
+Use the first one that exists. If several exist, use the one that is used most. If none exist, create `docs/plans/`.
 
-From the request, identify:
-- feature name
-- intended behavior or user flow
-- constraints
-- what "done" looks like
+### Choose the plan name
 
----
+The plan name is a short kebab-case folder name, such as `user-auth`.
 
-## Step 1: Find the plan directory
+- If the user gave a plan name, use it.
+- If the repository seems new, use `initial-plan`. A repository seems new when it has no plan folders yet and little or no application code, such as only scaffolding, a README, or a few commits.
+- Otherwise, ask the user for a name. Suggest one based on the feature, and wait for the answer before writing files.
 
-Check for an existing plan directory in this order:
+If a folder with that name already exists in the plan root or in its `archived/` folder, tell the user and ask whether to add to it or pick another name. Never overwrite existing phase files.
 
-1. `/docs/plan/`
-2. `/docs/plans/`
-3. `/plan/`
-4. `/plans/`
-5. Other planning conventions referenced in the repository, such as `PLAN.md`, `ROADMAP.md`, or `docs/planning/`.
+## Learn how the repository works
 
-Rules:
-- **If one exists, use it.**
-- **If multiple exist**, choose the one most actively used or relevant to the feature.
-- **If none exist**, create `/docs/plans/initial-plan` or whatever folder name would suit best.
-- Follow existing organization and naming conventions whenever possible.
+Answer questions from the repository when you can, rather than asking the user.
 
----
+Before writing phases, read enough of the repository to see how the feature fits in:
 
-## Step 2: Inspect the project
+- `README.md` and other relevant docs
+- The folder structure, stack, and frameworks
+- The components, routes, services, APIs, and database models the feature touches
+- Similar features that already exist, and utilities you can reuse
+- Relevant dependencies, tests, and configuration
 
-Before planning, examine enough of the repository to understand how the feature fits into the existing system.
+From the request, work out the feature name, what it should do, any constraints, and what "done" looks like.
 
-At minimum:
-- Read `README.md` and relevant project documentation.
-- Understand the directory structure and architecture.
-- Identify relevant components, routes, services, APIs, and database models.
-- Inspect similar existing features and reusable utilities.
-- Check relevant dependencies, tests, and configuration.
+Build on what is already there. Use the existing libraries, components, and patterns instead of bringing in new ones, and name real file paths and modules in the steps. Do not guess about code you can read.
 
-Rules:
-- **Build on existing architecture** rather than introducing unnecessary alternatives.
-- Prefer existing libraries, components, and patterns.
-- Reference actual file paths and modules where useful.
-- Consider how the feature affects other parts of the project.
-- Do not make assumptions about code that can be inspected.
+## Split the feature into phases
 
----
+Each phase should produce one clear result that can be checked. Order the phases so each one only needs earlier phases. Keep each phase focused, and avoid splitting the work into more phases than it needs. After the last phase, the feature should be complete and working.
 
-## Step 3: Create phased plan files
+Cover what the feature actually needs, such as input validation, auth, database migrations, error and empty states, tests, performance, accessibility, configuration, and docs. Leave out anything that does not apply.
 
-Break the feature into logical implementation phases.
+## Write the phase files
 
-### Phasing rules
+Name each file `phase{N}-[phasename].md`. `{N}` is the phase number, starting at 1 in each plan folder. `[phasename]` is a short kebab-case description, for example:
 
-- Each phase should have a clear outcome and verifiable completion criteria.
-- Order phases by dependencies so they can be implemented sequentially.
-- Keep each phase focused and reasonably self-contained.
-- Avoid unnecessary phases or excessive fragmentation.
-- Include testing, error handling, security, and integration where relevant.
-- Ensure the final phase results in a complete, working feature.
-
-### File naming
-
-Each phase must be stored in a separate markdown file:
-
-`phase{N}-[phasename].md`
-
-Where:
-- `{N}` is the phase number, starting at 1.
-- `[phasename]` is a short, descriptive kebab-case name.
-
-Examples:
 - `phase1-data-model.md`
 - `phase2-backend-api.md`
 - `phase3-frontend-integration.md`
 - `phase4-testing-polish.md`
 
-Store all phase files in the detected plan directory.
+Put every phase file in the plan folder, never directly in the plan root.
 
----
-
-## Required file template
-
-Every phase file must follow this structure:
-
-### `phase{N}-[phasename].md`
+Every phase file uses this template:
 
 ```md
 # [Feature]
 
 ## Outcome
 
-Describe the specific result this phase should achieve.
+What works after this phase.
 
 ## Step-by-step
 
-1. Describe the first implementation step, referencing relevant files/modules.
-2. Describe the next step and how it integrates with existing functionality.
-3. Continue with concrete, ordered implementation instructions.
+1. The first step, naming the files or modules it changes.
+2. The next step, and how it connects to existing code.
+3. Further steps, in the order to do them.
 
 ## Acceptance criteria
 
-- [ ] AC1: Specific, verifiable requirement.
-- [ ] AC2: Specific, verifiable requirement.
-- [ ] AC3: Specific, verifiable requirement.
+- [ ] AC1: A specific requirement that can be checked.
+- [ ] AC2: A specific requirement that can be checked.
+- [ ] AC3: A specific requirement that can be checked.
 ```
 
-### Template rules
+Follow these rules for the template:
 
-- Use the same feature name in the `# [Feature]` heading across all phase files.
-- **Outcome** describes what should be working after the phase.
-- **Step-by-step** contains concrete, sequential implementation instructions.
-- **Acceptance criteria** uses numbered AC identifiers (`AC1`, `AC2`, etc.) with markdown checkboxes.
-- Acceptance criteria must be objectively testable, not vague.
-- Include relevant file paths, functions, components, or APIs when known.
-- Do not add unnecessary sections unless required by existing project conventions.
+- Use the same feature name in the `# [Feature]` heading in every phase file of the plan.
+- Write steps as concrete instructions, not general advice. Name files, functions, components, or APIs when you know them.
+- Number acceptance criteria `AC1`, `AC2`, and so on, each with a checkbox. Each one must be something a test or a person can check, not a vague goal.
+- Do not add other sections unless the project's own conventions call for them.
 
----
+## Check the plan
 
-## Planning quality
+Before you finish, confirm that:
 
-Every plan should be:
+1. Everything the user asked for is covered.
+2. No phase needs something from a later phase.
+3. The steps match how the repository actually works.
+4. No steps are repeated and nothing is more complicated than it needs to be.
+5. Every phase has acceptance criteria that can be checked.
+6. Every phase file is in the plan folder.
 
-- **Cohesive:** Fits naturally into the existing project architecture.
-- **Concrete:** Gives implementation-ready instructions rather than generic advice.
-- **Incremental:** Each phase builds logically on previous phases.
-- **Minimal:** Avoids overengineering and unnecessary dependencies.
-- **Complete:** Covers the feature end-to-end, including relevant edge cases.
-- **Testable:** Defines clear acceptance criteria for every phase.
+## Report
 
-When relevant, account for:
-- Authentication, authorization, and input validation.
-- Database migrations and backward compatibility.
-- Loading, empty, and error states.
-- Unit and integration testing.
-- Performance and accessibility.
-- Deployment, configuration, and documentation.
+Keep the final message short. Include the plan folder, the phase files you created, and one sentence on each phase. Do not paste the files unless the user asks.
 
-Only include considerations relevant to the feature.
-
----
-
-## Step 4: Verify the plan
-
-Before finishing:
-1. Confirm that all requested functionality is covered.
-2. Check that phases follow the correct dependency order.
-3. Ensure instructions align with actual repository patterns.
-4. Remove duplicated steps or unnecessary complexity.
-5. Confirm every phase has measurable acceptance criteria.
-6. Verify all phase files are saved in the correct directory.
-
----
-
-## Output
-
-After creating the files, briefly report:
-- The plan directory used.
-- The phase files created.
-- A one-sentence summary of each phase.
-
-Do not repeat the full contents of the files unless requested.
-
-If repository access is unavailable, provide a best-effort plan based on available context and clearly distinguish assumptions from verified project details.
+If you could not read the repository, still write a best-effort plan, and say clearly which details are assumptions and which you checked.

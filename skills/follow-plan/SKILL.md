@@ -1,108 +1,96 @@
 ---
 name: follow-plan
-description: Implements one planning-skill phase file in the current repository, then stops so a person can review. Use when the user asks to follow the plan, implement a phase, do the next phase, execute phase N, or work through a phase file under the plan directory.
+description: Implements one planning-skill phase file in the current repository, then stops so a person can review. Use when the user asks to follow the plan, implement a phase, do the next phase, execute phase N, or work through a phase file in a plan folder.
 ---
 
 # Follow-plan
 
-Read one phase file written by the planning skill. Implement that phase only. Stop.
+Implement one phase of a plan, then stop so a person can review it. To keep going through the remaining phases, use `follow-plan-all`.
 
 ## Hard rules
 
-- One phase per run. If the user names a phase, do that phase only.
-- Do not start the next phase in the same run.
-- Do not create a git commit.
-- Do not add a status section to the phase file.
-- Do not invent a second plan format. Consume `phase{N}-[phasename].md` files from the plan directory.
-- If a written step disagrees with the existing code, stop and ask. Do not adapt and continue. Do not implement the step when it fights the repo. Do not continue with later steps.
+- Do one phase per run. If the user names a phase, do only that one. Never start the next phase.
+- Only read `phase{N}-[phasename].md` files in a plan folder. Do not invent another plan format.
+- Never add notes or a status section to the phase file. Checked boxes are the only progress record.
+- If a step disagrees with the existing code, stop and ask the user. Do not change the step to fit, and do not do it as written.
 
-## Find the plan directory
+## Find the plan folder
 
-Search in this order:
+Each plan lives in its own folder inside the plan root: `<plan root>/<plan name>/phase{N}-[phasename].md`.
+
+Look for the plan root in this order:
 
 1. `docs/plan/`
 2. `docs/plans/`
 3. `plan/`
 4. `plans/`
-5. Other planning conventions already referenced in the repository, such as `PLAN.md`, `ROADMAP.md`, or `docs/planning/`.
+5. Another planning folder the repository already uses, such as `docs/planning/`.
 
-Use a directory that already holds `phase{N}-[phasename].md` files. If several do, pick the one most actively used for this feature. If none exist, stop. Do not create a plan directory.
+A plan folder is a folder directly inside the plan root that holds phase files. Ignore `archived/`, which holds finished plans. If there are no plan folders, stop and say so. Never create a plan root or plan folder.
+
+Choose one plan folder:
+
+1. If the user names a plan, use that folder. If none matches, list the plan folders and stop.
+2. Otherwise, if only one plan folder has unchecked acceptance criteria, use it.
+3. Otherwise, list the plan folders that have unchecked acceptance criteria and ask which plan. Do not pick one yourself.
+
+If every plan is fully checked, stop and say so.
 
 ## Choose the phase
 
-If the user names a phase by number, filename, or title, open that phase file only.
+Only look at phase files in the chosen folder.
 
-If that name matches more than one phase file, list the matches and stop.
+If the user names a phase by number, filename, or title, use that phase:
 
-If the named phase file is missing, list the phase files that exist and stop.
+- If the name matches more than one file, list the matches and stop.
+- If no file matches, list the phase files that exist and stop.
+- If every acceptance criterion in it is already checked, say so and stop. Only redo it if the user asks.
 
-If the named phase already has every acceptance criterion checked, say so and stop. Do not redo it unless the user asks to redo it.
+If the user does not name a phase, use the lowest-numbered phase that still has unchecked acceptance criteria.
 
-If they do not name a phase:
+## Check the phase file
 
-1. List `phase{N}-[phasename].md` files in the plan directory.
-2. If their feature headings differ, ask which feature. Do not pick one.
-3. Take the lowest-numbered phase file for that feature that still has unchecked acceptance criteria.
+A phase file is usable when it has:
 
-If no phase files exist, stop and say so. If every phase file has every acceptance criterion checked, stop and say the plan is complete.
+- A `# [Feature]` heading
+- An `## Outcome` section
+- A `## Step-by-step` section
+- An `## Acceptance criteria` section whose items have IDs and checkboxes, such as `- [ ] AC1: ...`
 
-## Read the phase file
+Extra sections are fine. If a required section is missing or empty, or the criteria have no IDs or checkboxes, stop and say which part is unusable. Do not rewrite the file or make up criteria.
 
-A valid phase file has:
+## Implement the phase
 
-- A feature heading
-- `## Outcome`
-- `## Step-by-step`
-- `## Acceptance criteria` with numbered identifiers such as `AC1` and markdown checkboxes, for example `- [ ] AC1: ...`
+Work through the steps in order. If the code already does what a step asks, move on to the next step.
 
-If any required section is missing or empty, or the acceptance criteria have no identifiers or checkboxes, stop. Report which part is unusable. Do not rewrite the phase file to fit the template. Do not invent acceptance criteria. Ignore extra sections.
+A step disagrees with the code when it points at the wrong module, goes against a pattern the repository already uses, or would replace something that already works with a different approach. Code that is missing because this phase is meant to add it is not a disagreement.
 
-## Implement
+When a step disagrees, stop before changing anything for that step, and tell the user:
 
-Work the step-by-step list in order.
-
-If the code already does what a step asks, leave it and go to the next step.
-
-A step disagrees with the code when it points at the wrong module, contradicts an existing pattern, or would replace a working approach with a different one. Missing code for a feature the phase adds is not a disagreement.
-
-If a step disagrees, stop before changing the approach. Do not adapt the step. Do not implement it as written. Do not start later steps.
-
-Tell the user:
-
-- The step number and what the phase file says to do
+- The step number and what it says to do
 - The file path and what the code does now
-- The disagreement in one or two sentences
+- The disagreement, in one or two sentences
 
-Ask which to do. Follow the step, follow the code, or revise the phase file.
+Then ask whether to follow the step, follow the code, or revise the phase file. Wait for the answer.
 
-Wait for an answer. Do not choose.
+## Run the tests
 
-## Tests and acceptance criteria
+The phase is done only when every acceptance criterion is met and the project's tests pass.
 
-A phase is done only when every acceptance criterion is met and the project's tests pass.
+Find the test command in the repository. Look in `package.json` scripts, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `README.md`, and CI config, then run it.
 
-Find the test command from the repository. Check `package.json` scripts, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `README.md`, and CI config. Run the command you find.
+If you cannot find a test command, do not mark the phase done. Say so and ask which command to use.
 
-If no test command is found, do not mark the phase done. Report that no test command was found and ask which command to run.
-
-If tests fail, fix failures this phase caused and re-run. If failures are outside this phase, or you cannot get them passing, stop. Leave acceptance criteria unchecked.
+If tests fail because of this phase, fix them and run the tests again. If the failures come from outside this phase, or you cannot fix them, stop and leave the phase unchecked.
 
 ## Record progress
 
-Check off acceptance criteria in the phase file only after the phase is done. Change each `- [ ]` to `- [x]` in one edit. That is the only progress record.
+When the phase is done, change every `- [ ]` in its acceptance criteria to `- [x]` in one edit.
 
-If you stop before the phase is done, leave the phase file unchanged. Do not check some boxes. Do not add notes or a status section.
+If you stop before the phase is done, leave the file exactly as it was. Do not check some of the boxes.
 
 ## Report
 
-Keep the final message short. Do not paste the phase file. Do not name or start the next phase.
+Keep the final message short. Do not paste the phase file, and do not name or start the next phase.
 
-Include:
-
-- The phase file you used
-- One sentence on what changed
-- Whether acceptance criteria were checked
-- The test command and whether it passed
-- That this run stops here
-
-If you stopped early, say why and what you need from the user. Say that the phase file is unchanged.
+Include the phase file you used, one sentence on what changed, whether the criteria were checked, and the test command with its result. If you stopped early, say why, what you need from the user, and that the phase file is unchanged.
